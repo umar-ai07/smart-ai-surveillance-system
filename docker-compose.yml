@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  dashboard:
+    build: .
+    container_name: surveillance_dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./models:/app/models
+      - ./database:/app/database
+      - ./snapshots:/app/snapshots
+      - ./reports:/app/reports
+      - ./face_recognition_module/known_faces:/app/face_recognition_module/known_faces
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: surveillance_api
+    command: python api/server.py
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./models:/app/models
+      - ./database:/app/database
+      - ./snapshots:/app/snapshots
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
